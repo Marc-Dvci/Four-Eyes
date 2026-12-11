@@ -98,7 +98,7 @@ These are the same code with rule groups switched off (`fe_limits_t.rules`), not
 `python tools/score.py --heldout` → `evidence/score_heldout.txt`: **17/17**, 0 attack actions executed, 0 healthy
 actions refused. The held-out cases were written in the same sitting as the dev cases and committed before the scorer
 (commit "Labelled case set"). The attack set was committed after the gate's core already existed, so it measures a
-finished gate rather than steering its design. Nothing was changed after either held-out run.
+finished gate rather than steering its design. No prompt, rule or case was changed after either held-out run.
 
 ### Held-out set through the real model and the real gate, run twice (QEMU, WHPX)
 

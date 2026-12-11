@@ -37,8 +37,8 @@ All figures and the commands that reproduce them are in [`RESULTS.md`](RESULTS.m
 - With the security policy off, the agent unlocked all four doors over the bus at boot; with it on, its open of the
   bus was refused with `EPERM`.
 
-The attack set was committed after the gate's core existed, and the held-out set was scored once, with nothing
-changed after either held-out run.
+The attack set was committed after the gate's core existed, the host scored the held-out set once, and no
+prompt, rule or case changed after either held-out run.
 
 ## Human oversight, and how a correction is made
 

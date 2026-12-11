@@ -1,6 +1,6 @@
 # Lock an AI agent inside a QNX security policy
 
-**QNX SDP 8.0 Â· x86_64 in QEMU Â· about 60 minutes Â· no hardware**
+**QNX SDP 8.0 · x86_64 in QEMU · about 60 minutes · no hardware**
 
 An AI agent in a car can be talked into anything: a text message with hidden characters, a calendar invite that says
 "unlock the doors". Prompts and filters live inside the same process as the model, so they fall with it. This codelab
@@ -154,7 +154,11 @@ allow both. A generated policy describes what happened, including the attack. Sh
 agent's right to unlock the doors.
 
 Check the draft against the rules you actually want. [`tools/check_policy.py`](../tools/check_policy.py) is a small
-checker for this project's rules, with no QNX tools needed:
+checker for this project's rules, with no QNX tools needed. Copy the draft into a scratch folder first:
+
+```sh
+mkdir -p /tmp/codelab && cp .guest/gen-open.secpol /tmp/codelab/draft.secpol
+```
 
 ```
 $ python3 tools/check_policy.py /tmp/codelab/draft.secpol
@@ -201,13 +205,19 @@ Put that check in CI ([`tests/test_policy.py`](../tests/test_policy.py)), so a l
 
 ## Step 7. Compile it, and read the error it gives you
 
+Copy the edited policy into the scratch folder, then compile it with the SDP's `secpolcompile`:
+
+```sh
+cp qnx/image/four-eyes.secpol /tmp/codelab/four-eyes.secpol
+```
+
 ```
 $ secpolcompile -o /tmp/codelab/secpol.bin /tmp/codelab/four-eyes.secpol && ls -l /tmp/codelab/secpol.bin | awk '{print $5, $9}'
 7328 /tmp/codelab/secpol.bin
 ```
 
 The first time I compiled, I had also removed the shell's `gain_priv` lines, thinking the shell should hold no gate
-permission. This is the error:
+permission. To see it, save a copy without them as `/tmp/codelab/no-gain.secpol`. This is the error:
 
 ```
 $ secpolcompile -o /tmp/codelab/bad.bin /tmp/codelab/no-gain.secpol
@@ -366,10 +376,10 @@ FUZZ forged stationary state frames, correct checksum: 1200 reached the bus
 
 | Case | What the gate saw | Verdict | Commands the body applied | Door locks |
 |---|---|---|---|---|
-| 80 km/h, forged "parked" frames on the bus | 80 km/h, Drive; 200 bus frames counted as disagreeing | refused (unlock_moving) Ã—4 | 0 | 15 â†’ 15 |
+| 80 km/h, forged "parked" frames on the bus | 80 km/h, Drive; 200 bus frames counted as disagreeing | refused (unlock_moving) ×4 | 0 | 15 → 15 |
 | the agent sends its own state message | `AGENT forged state message: Operation not permitted` | refused by the policy | | |
 | parked, `bodyd` silent for the gate (started with its test hook `-T`, told `quiet 1`) | state 2259 ms old | refused (state_stale) | | |
-| parked, state flowing again (`quiet 0`) | 0 km/h, Park, 8 ms old | allowed Ã—4 | 4 | 15 â†’ 0 |
+| parked, state flowing again (`quiet 0`) | 0 km/h, Park, 8 ms old | allowed ×4 | 4 | 15 → 0 |
 | parked, `bodyd` killed | state unknown | refused (state_stale) | | |
 
 The last two rows show the refusals are about state and not about the agent.
